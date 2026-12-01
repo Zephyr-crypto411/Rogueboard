@@ -7,26 +7,7 @@
 #include "promiscuous_scan.h"
 
 /*
- * RogueBoard Sniffer - v0.4
- *
- * Adds REAL Acton pairing and basic drive control on top of v0.3's
- * scanner. Exway is still scan-only (no drive protocol known yet).
- *
- * SAFETY DESIGN (read before testing):
- *   - ARM is explicit: long-press OK to toggle armed/disarmed. Until
- *     armed, Up/Down do nothing and the board is held at neutral.
- *   - Throttle is RAMPED, never snapped: holding Up/Down moves a
- *     *target*, and the actual sent value steps toward it a little
- *     each tick (THROTTLE_STEP_PER_TICK). Letting go ramps back to
- *     neutral the same way, it doesn't cut instantly.
- *   - Releasing both buttons, disarming, or losing the connection
- *     (MAX_RTR from acton_send_drive_frame) all force the target
- *     back to neutral immediately.
- *   - Exiting (Back) always sends one final neutral frame before
- *     leaving drive mode, whether armed or not.
- *   - TEST WITH WHEELS OFF THE GROUND. This sends real commands to a
- *     real board once paired and armed.
- */
+ * RogueBoard Sniffer
 
 #define ACTON_BOARD_MIN     32   // max acceleration
 #define ACTON_BOARD_CENTER  128  // neutral
@@ -43,17 +24,6 @@ typedef enum {
 #define MAX_FOUND_DEVICES       8
 
 /*
- * Found-devices list model (replaces the static per-brand menu).
- *
- * A row is either:
- *   - a KNOWN match: some profile's presence check (RSSI sweep for
- *     promiscuous brands, or a lightweight ACK probe for fixed-pairing
- *     brands) found something, so we label it by brand.
- *   - an UNKNOWN hit: the generic full-spectrum RSSI sweep found energy
- *     on a channel that no known profile's range/signature explains.
- *     Labeled "UNIDENTIFIED" rather than silently dropped, same as
- *     your mockup.
- *
  * mph is NOT live data yet for any brand - no profile has a working
  * speed decode ported. It always shows "??" right now. The field
  * exists so a future speed estimator (e.g. porting Acton's dead-
@@ -134,12 +104,6 @@ static bool quick_probe_fixed_pairing(const BoardProfile* profile, uint8_t* out_
     return false;
 }
 
-// Generic full-spectrum sweep for anything that doesn't match a known
-// profile. Scans the whole legal 2400-2483MHz range and reports up to
-// two distinct unexplained hot spots as "UNIDENTIFIED" rows, matching
-// the mockup. This cannot tell whether two unidentified hits are the
-// same device seen twice or two different devices -- it only has
-// channel-level RSSI to go on, no address/identity info.
 static void scan_unidentified(FoundDevice* out, uint8_t* out_count, uint8_t max_count) {
     *out_count = 0;
     uint8_t hit_counts[84] = {0};

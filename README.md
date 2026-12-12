@@ -17,3 +17,9 @@ Plug in NRF24 -> Start app ->Press Ok to scan-> list will populate with boards i
 ●Acton Blink QU4TRO
 ●Most Generic Brand Boards
 ★ MEEPO Support Coming soon
+
+## PS:
+If you have any boards that haven't been added to Rogueboard and a little bit of expertise on protocols/rf feel free to fork this project or DM me
+Discord @ user2457119
+
+Thank You
